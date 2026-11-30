@@ -475,6 +475,27 @@ def test_launch_wrapper_rotates_xell_logs_for_one_launch(tmp_path):
     assert not (pfx / "igdext_xell.log").exists() and (pfx / "igdext_xell.log.prev").read_text().strip() == "old"
 
 
+def test_launch_wrapper_finds_xess_as_deep_as_the_scope_script(tmp_path):
+    import subprocess
+    from clawdeck import xmxscope
+    _w(tmp_path / ".local/share/clawdeck/xmx.env", "CLAWDECK_TEST_XMX=on\n")
+
+    def launched(rel):
+        game = tmp_path / "game"
+        subprocess.run(["rm", "-rf", str(game)], check=True)
+        _w(game / rel, "")
+        assert xmxscope.ships_xess(str(game)) == (rel.count("/") <= xmxscope.DEPTH)
+        out = subprocess.run(["bash", os.path.join(ROOT, "tools", "clawdeck-launch.sh"), "env"], capture_output=True,
+                             text=True, env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "CLAWDECK_RUNTIME": str(tmp_path),
+                                             "STEAM_COMPAT_INSTALL_PATH": str(game), "CLAWDECK_NO_MANGOHUD": "1"}).stdout
+        return "CLAWDECK_TEST_XMX=on" in out
+
+    # Valor Mortis (UE5): libxess.dll 8 folders below the install folder
+    assert launched("VM/Plugins/Marketplace/XeSS/Binaries/ThirdParty/Win64/x/libxess.dll")
+    assert launched("/".join(["d"] * xmxscope.DEPTH) + "/libxess.dll")
+    assert not launched("/".join(["d"] * (xmxscope.DEPTH + 1)) + "/libxess.dll")
+
+
 def test_optiscaler_from_decky_framegen_is_seen_read_only(tmp_path):
     home = tmp_path
     steam = home / xess.STEAM

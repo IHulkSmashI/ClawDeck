@@ -164,8 +164,10 @@ xmxenv="$HOME/.local/share/clawdeck/xmx.env"
 if [ -f "$xmxenv" ] && [ "${CLAWDECK_XMX:-}" != 0 ]; then
   want="${CLAWDECK_XMX:-}"
   [ -z "$want" ] && [ -f "$HOME/.local/share/clawdeck/xmx-every-game" ] && want=1
+  # -maxdepth 10 = xmxscope.DEPTH (9 folders) + the file itself: Unreal keeps XeSS 7-8 folders down
+  # (Engine/Plugins/.../Binaries/ThirdParty/Win64/libxess.dll). tests/test_modules.py keeps the two the same.
   if [ -z "$want" ] && [ -d "${STEAM_COMPAT_INSTALL_PATH:-/nonexistent}" ] && \
-     [ -n "$(find "$STEAM_COMPAT_INSTALL_PATH" -maxdepth 5 \( -iname 'libxess*.dll' -o -iname 'libxell*.dll' -o -iname 'optiscaler.ini' \) -print -quit 2>/dev/null)" ]; then
+     [ -n "$(find "$STEAM_COMPAT_INSTALL_PATH" -maxdepth 10 \( -iname 'libxess*.dll' -o -iname 'libxell*.dll' -o -iname 'optiscaler.ini' \) -print -quit 2>/dev/null)" ]; then
     want=1
   fi
   if [ "$want" = 1 ]; then
