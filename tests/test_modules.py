@@ -635,6 +635,36 @@ def test_xmx_scope_loads_the_driver_only_for_xess_games_or_when_forced(tmp_path,
     assert (proton / "user_settings.user.py").read_text().startswith("user_settings = {'PROTON_LOG'")   # theirs is back
 
 
+def test_xmx_scope_puts_the_shim_into_system32_and_takes_it_out_when_off(tmp_path, monkeypatch):
+    # GE-Proton 11 points INTC_ALT_DRIVER_EXTENSIONS_PATH at the prefix's System32 after user_settings, so the shim
+    # in the driver store alone left XeSS on DP4a (Valor Mortis, 2026-11-29)
+    xmxscope, proton = _scope_home(tmp_path)
+    pkg = tmp_path / "pkg"
+    _w(pkg / "igdext64.dll", "SHIM")
+    _w(tmp_path / xmxscope.SESSION_CONF, f"VK_DRIVER_FILES={pkg}/run/intel_icd.json\n")
+    xmxscope.isolate_session(str(tmp_path))
+    assert xmxscope.install_scope(str(tmp_path))["ok"]
+    script = proton / xmxscope.USER_PY
+    game, pfx = tmp_path / "games/VM", tmp_path / "compatdata/2828710"
+    _w(game / "VM/Plugins/Marketplace/XeSS/Binaries/ThirdParty/Win64/libxess.dll", "")
+    sys32 = pfx / "pfx/drive_c/windows/system32"
+    sys32.mkdir(parents=True)
+    _w(sys32 / "other.dll", "x")
+    env = {"HOME": str(tmp_path), "CLAWDECK_RUNTIME": str(tmp_path / "rt"), "SteamAppId": "2828710",
+           "STEAM_COMPAT_INSTALL_PATH": str(game), "STEAM_COMPAT_DATA_PATH": str(pfx)}
+    _run_scope(script, env, monkeypatch)
+    assert (sys32 / "igdext64.dll").read_text().strip() == "SHIM" and (sys32 / "igdext64.dll.clawdeck").exists()
+    assert (sys32 / "driverstore/filerepository/igd_faux.inf_1/igdext64.dll").read_text().strip() == "SHIM"
+    _w(sys32 / "igdext64.dll", "STALE")                                                  # an old shim is replaced
+    _run_scope(script, env, monkeypatch)
+    assert (sys32 / "igdext64.dll").read_text().strip() == "SHIM"
+    _run_scope(script, {**env, "CLAWDECK_XMX": "0"}, monkeypatch)                        # Per-game: off
+    assert not (sys32 / "igdext64.dll").exists() and not (sys32 / "igdext64.dll.clawdeck").exists()
+    _w(sys32 / "igdext64.dll", "NOT OURS")                                               # one ClawDeck didn't put there
+    _run_scope(script, {**env, "CLAWDECK_XMX": "0"}, monkeypatch)
+    assert (sys32 / "igdext64.dll").read_text().strip() == "NOT OURS" and (sys32 / "other.dll").exists()
+
+
 def test_external_display_ignores_the_internal_screen(tmp_path):
     from clawdeck import telemetry
     for c, st in (("card0-eDP-1", "connected"), ("card0-DP-1", "disconnected"), ("card0-HDMI-A-1", "disconnected"), ("card0-Writeback-1", "unknown")):
