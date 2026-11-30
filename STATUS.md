@@ -53,6 +53,12 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Automatic XMX for Unreal games (2026-11-30):** the launch wrapper looked for XeSS / XeLL / OptiScaler only 5 folders
+below the install folder, so a UE game with `libxess.dll` in its plugin tree (Valor Mortis, 8 deep) skipped the
+before-the-container xmx.env and the igdext64.dll shim although Per-game showed XMX automatic. It now searches as deep
+as the scope script (`xmxscope.DEPTH`, 9 folders; a test keeps them the same). Test: Valor Mortis with Per-game XMX on
+automatic, the launch log shows "XeSS XMX driver for this game (set before the container)".
+
 **OptiScaler 0.9.5 for every game but the Capcom setup, and Update OptiScaler per game (2026-11-17):** ClawDeck's own
 OptiScaler is 0.9.5 (sha256 = GitHub's asset digest). 0.9.5 lists FFX 2.4's own FSR 4.1.1 first in the FFX upscaler list,
 so FSR 4.1.2X and its Lite are one later than in 0.9.4: `versions.json` keeps the positions per pinned OptiScaler
