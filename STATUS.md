@@ -59,6 +59,15 @@ before-the-container xmx.env and the igdext64.dll shim although Per-game showed 
 as the scope script (`xmxscope.DEPTH`, 9 folders; a test keeps them the same). Test: Valor Mortis with Per-game XMX on
 automatic, the launch log shows "XeSS XMX driver for this game (set before the container)".
 
+**XMX on GE-Proton 11: the shim in the prefix's system32 (2026-11-30):** GE-Proton 11 sets
+`INTC_ALT_DRIVER_EXTENSIONS_PATH=C:\Windows\System32` after user_settings (and deletes the shim from
+`DriverStore/FileRepository/igd_faux.inf_1`), so XeSS looked for igdext64.dll in system32, found none and ran on DP4a
+("Unable to initialize Intel Extensions layer" in the Proton log; Valor Mortis on GE-Proton11-15, Atlas 8). The scope
+script now also copies the shim into the prefix's system32 with an `igdext64.dll.clawdeck` marker, and takes both out
+when XMX is off for the game (a copy without the marker is left alone). Tested on an Acer Predator Atlas 8 (Arc B390):
+Valor Mortis on GE-Proton11-15 runs XeSS on XMX (`igdext_kernels/anv_canary` self-test passed); The Witcher 3 on
+Proton Experimental too. Needs a test on a Claw.
+
 **OptiScaler 0.9.5 for every game but the Capcom setup, and Update OptiScaler per game (2026-11-17):** ClawDeck's own
 OptiScaler is 0.9.5 (sha256 = GitHub's asset digest). 0.9.5 lists FFX 2.4's own FSR 4.1.1 first in the FFX upscaler list,
 so FSR 4.1.2X and its Lite are one later than in 0.9.4: `versions.json` keeps the positions per pinned OptiScaler
