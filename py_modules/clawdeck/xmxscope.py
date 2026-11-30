@@ -114,10 +114,26 @@ try:
             _cl = _o.path.join(_sys32, "ControlLib.dll")
             if not _o.path.exists(_cl) and _o.path.isfile(_o.path.join(_pkg, "ControlLib.dll")):
                 _sh.copyfile(_o.path.join(_pkg, "ControlLib.dll"), _cl)
+            # GE-Proton 11 sets INTC_ALT_DRIVER_EXTENSIONS_PATH to the prefix's System32 after user_settings and keeps
+            # the shim only in the driver store, so XeSS found none there: DP4a (Valor Mortis, Atlas 8, 2026-11-29).
+            # The shim goes into system32 too, marked as ClawDeck's so it is taken out again when XMX is off.
+            _s32 = _o.path.join(_sys32, "igdext64.dll")
+            if not _o.path.isfile(_s32) or open(_s32, "rb").read() != _shim:
+                _sh.copyfile(_o.path.join(_pkg, "igdext64.dll"), _s32)
+            open(_s32 + ".clawdeck", "w").close()
             user_settings.setdefault("INTC_ALT_DRIVER_EXTENSIONS_PATH", "C:\\\\windows\\\\system32\\\\driverstore\\\\filerepository\\\\igd_faux.inf_1")
             _say("XMX shim in this prefix: " + ("replaced %%d stock copy(ies)" %% len(_stale) if _stale else "already there" if _have else "put there now"))
         else:
             _say("XMX shim not placed: " + ("no package" if not _pkg else "no prefix system32 yet"))
+    else:
+        _s32 = _o.path.join(_o.environ.get("STEAM_COMPAT_DATA_PATH", ""), "pfx", "drive_c", "windows", "system32", "igdext64.dll")
+        if _o.path.isfile(_s32 + ".clawdeck"):
+            for _p in (_s32, _s32 + ".clawdeck"):
+                try:
+                    _o.remove(_p)
+                except OSError:
+                    pass
+            _say("XMX shim taken out of this prefix's system32")
 except Exception as _e:
     import sys as _s
     _s.stderr.write("clawdeck: xmx scope: %%s\\n" %% _e)
