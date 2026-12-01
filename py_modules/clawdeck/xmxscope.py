@@ -114,13 +114,18 @@ try:
             _cl = _o.path.join(_sys32, "ControlLib.dll")
             if not _o.path.exists(_cl) and _o.path.isfile(_o.path.join(_pkg, "ControlLib.dll")):
                 _sh.copyfile(_o.path.join(_pkg, "ControlLib.dll"), _cl)
-            # GE-Proton 11 sets INTC_ALT_DRIVER_EXTENSIONS_PATH to the prefix's System32 after user_settings and keeps
-            # the shim only in the driver store, so XeSS found none there: DP4a (Valor Mortis, Atlas 8, 2026-11-29).
+            # GE-Proton 11 (every build, 11-12 to 11-15 checked) sets INTC_ALT_DRIVER_EXTENSIONS_PATH to the prefix's
+            # System32 after user_settings, but copies its bundled igdext64.dll only into the driver store, so XeSS 2
+            # found none in System32: DP4a (Valor Mortis on GE-Proton11-15, Atlas 8, 2026-11-29).
             # The shim goes into system32 too, marked as ClawDeck's so it is taken out again when XMX is off.
+            # A copy ClawDeck didn't put there (no marker) is left alone, or turning XMX off would delete it.
             _s32 = _o.path.join(_sys32, "igdext64.dll")
-            if not _o.path.isfile(_s32) or open(_s32, "rb").read() != _shim:
-                _sh.copyfile(_o.path.join(_pkg, "igdext64.dll"), _s32)
-            open(_s32 + ".clawdeck", "w").close()
+            if not _o.path.isfile(_s32) or _o.path.isfile(_s32 + ".clawdeck"):
+                if not _o.path.isfile(_s32) or open(_s32, "rb").read() != _shim:
+                    _sh.copyfile(_o.path.join(_pkg, "igdext64.dll"), _s32)
+                open(_s32 + ".clawdeck", "w").close()
+            elif open(_s32, "rb").read() != _shim:
+                _say("XMX shim not put into system32: an igdext64.dll that isn't ClawDeck's is there")
             user_settings.setdefault("INTC_ALT_DRIVER_EXTENSIONS_PATH", "C:\\\\windows\\\\system32\\\\driverstore\\\\filerepository\\\\igd_faux.inf_1")
             _say("XMX shim in this prefix: " + ("replaced %%d stock copy(ies)" %% len(_stale) if _stale else "already there" if _have else "put there now"))
         else:
