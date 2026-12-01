@@ -1848,6 +1848,52 @@ def test_launch_wrapper_logs_why_a_game_got_or_missed_the_xmx_driver(tmp_path):
     assert "nothing in this game asks for it" in log()
 
 
+def test_launch_wrapper_merges_a_second_driver_store_folder(tmp_path):
+    """driverstore with the shim next to a DriverStore without it (GE-Proton 11-13 and newer): no XMX cores in the game,
+    while the copy in driverstore passed as "this prefix has it"."""
+    import subprocess
+    (tmp_path / "launch").mkdir()
+    (tmp_path / "Case").mkdir()
+    if (tmp_path / "case").exists():
+        pytest.skip("this disk ignores case")
+    _w(tmp_path / ".local/share/clawdeck/xess-xmx-linux-1.0/xess-xmx-linux-1.0/igdext64.dll", "shim")
+    _w(tmp_path / ".local/share/clawdeck/xmx.env", "FOO=1\n")
+    _w(tmp_path / "launch/42.env", "CLAWDECK_XMX=1\n")
+    sys32 = tmp_path / "cd/pfx/drive_c/windows/system32"
+    lo, up = sys32 / "driverstore/filerepository/igd_faux.inf_1", sys32 / "DriverStore/FileRepository/igd_faux.inf_1"
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "CLAWDECK_RUNTIME": str(tmp_path), "SteamAppId": "42",
+           "CLAWDECK_NO_MANGOHUD": "1", "STEAM_COMPAT_DATA_PATH": str(tmp_path / "cd")}
+
+    def run():
+        r = subprocess.run(["bash", os.path.join(ROOT, "tools", "clawdeck-launch.sh"), "echo", "ran"],
+                           capture_output=True, text=True, env=env)
+        assert r.stdout.startswith("ran")
+        return (tmp_path / "launch/42.log").read_text()
+
+    _w(up / "igdext64.dll", "shim")                           # only one of the two: left alone (proton-cachyos)
+    assert "two driver store folders" not in run() and (up / "igdext64.dll").exists()
+    (up / "igdext64.dll").unlink()                            # GE-Proton deleted it and made its own folder
+    _w(up / "igdext64.dll.stock", "stock intel")
+    up.joinpath("igd10iumd64.dll").symlink_to("/proton/igd10iumd64.dll")      # dangling outside the container
+    _w(lo / "igdext64.dll", "shim")
+    log = run()
+    assert "two driver store folders" in log and "this prefix has it" in log
+    assert not (sys32 / "DriverStore").exists() and (lo / "igdext64.dll").read_text().strip() == "shim"
+    assert os.readlink(lo / "igd10iumd64.dll") == "/proton/igd10iumd64.dll" and not (lo / "igdext64.dll.stock").exists()
+    kept = sys32 / "DriverStore.clawdeck-bak0/FileRepository/igd_faux.inf_1"
+    assert (kept / "igdext64.dll.stock").exists()
+    assert "two driver store folders" not in run()            # once: the next launch finds one folder
+    _w(up / "igdext64.dll", "shim")                           # GE-Proton 11-12 makes it again at each launch: left alone
+    for _ in range(2):
+        assert "two driver store folders" not in run() and (up / "igdext64.dll").exists()
+    env["STEAM_COMPAT_TOOL_PATHS"] = f"{tmp_path}/ge:/other"
+    _w(tmp_path / "ge/proton", "intc_store = 'drive_c/windows/system32/DriverStore/FileRepository/igd_faux.inf_1'")
+    assert "two driver store folders" not in run()            # (the older script)
+    _w(tmp_path / "ge/proton", "intc_store = 'drive_c/windows/system32/driverstore/filerepository/igd_faux.inf_1'")
+    assert "clawdeck-bak1" in run() and (lo / "igdext64.dll").read_text().strip() == "shim"      # 11-13 and newer
+    assert not (sys32 / "DriverStore.clawdeck-bak2").exists() and "clawdeck-bak" not in run()
+
+
 def test_proton_scope_adds_its_lines_to_the_launch_log(tmp_path, monkeypatch):
     from clawdeck import xmxscope
     src = xmxscope.SCOPE_PY % {"prev": xmxscope.PREV_PY, "xmx_env": xmxscope.XMX_ENV, "depth": xmxscope.DEPTH,
