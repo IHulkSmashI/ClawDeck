@@ -163,6 +163,9 @@ def test_downloads_refuses_unpinned_and_unsafe(tmp_path):
     # the real asset name seen 2026-10-21 matches the glob in versions.json
     v = downloads.load_versions(os.path.join(ROOT, "assets", "versions.json"))
     assert downloads.pick_asset({"assets": [{"name": "v1.zip"}, {"name": "xess-xmx-linux-20261018.zip"}]}, v["xess_xmx_linux"]["asset_glob"])["name"] == "xess-xmx-linux-20261018.zip"
+    # upstream lists the debug archive first (20261115, 20261119, 20261120): never that one
+    both = {"assets": [{"name": "xess-xmx-linux-20261120-debug.zip"}, {"name": "xess-xmx-linux-20261120.zip"}]}
+    assert downloads.pick_asset(both, v["xess_xmx_linux"]["asset_glob"])["name"] == "xess-xmx-linux-20261120.zip"
 
 
 def test_versions_file_is_valid():
