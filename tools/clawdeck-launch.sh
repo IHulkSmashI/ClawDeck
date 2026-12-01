@@ -22,6 +22,31 @@ xmx_pkg() {
     [ -f "$d/igdext64.dll" ] && { echo "$d"; return; }
   done
 }
+# merge_driverstore <system32> <Proton>: one driver store folder in the prefix. Wine finds files case-insensitively, but on a
+# case-sensitive disk a prefix can hold both "driverstore" and "DriverStore" (GE-Proton up to 11-12 and proton-cachyos
+# make the latter). GE-Proton 11-13 and newer puts its igdext64.dll (the shim) into driverstore and deletes the one in
+# DriverStore, whose other files (igdext64.dll.stock, igd10iumd64.dll) keep that folder there: XeSS then looked in
+# DriverStore, found no shim and missed the XMX cores, while the copy in driverstore made every check here pass (Star
+# Wars Zero Company on GE-Proton11-15, 2026-12-01). What only DriverStore has is copied into driverstore, then
+# DriverStore is moved aside (kept, nothing is deleted). Only when DriverStore has no igdext64.dll, or this Proton's
+# script writes into driverstore (it would delete that one in a moment): a Proton that uses DriverStore makes it again
+# at every launch, and it finds the shim there. A prefix with only one of the two, or on a disk that ignores case
+# (both names are the same folder), is left alone.
+merge_driverstore() {
+  local lo="$1/driverstore" up="$1/DriverStore" f rel t n=0
+  [ -d "$lo" ] && [ -d "$up" ] && [ ! -L "$up" ] && [ ! "$lo" -ef "$up" ] || return 0
+  if [ -n "$(find "$up" -iname igdext64.dll -print -quit 2>/dev/null)" ]; then
+    grep -qs 'driverstore/filerepository/igd_faux.inf_1' "$2/proton" || return 0
+  fi
+  while IFS= read -r -d '' f; do
+    rel="${f#"$up"/}"; t="$lo/$(printf '%s' "$rel" | tr '[:upper:]' '[:lower:]')"
+    [ -e "$t" ] || [ -L "$t" ] && continue
+    mkdir -p "${t%/*}" && cp -P "$f" "$t" || { say "XMX shim: DriverStore not merged (could not copy $rel)"; return 0; }
+  done < <(find "$up" \( -type f -o -type l \) ! -name '*.stock' -print0 2>/dev/null)
+  while [ -e "$up.clawdeck-bak$n" ]; do n=$((n + 1)); done
+  mv "$up" "$up.clawdeck-bak$n" && say "XMX shim: this prefix had two driver store folders; DriverStore merged into driverstore, kept as DriverStore.clawdeck-bak$n"
+  return 0
+}
 say() { echo "clawdeck: $*" >&2; [ -n "${CLAWDECK_LAUNCH_LOG:-}" ] && echo "clawdeck: $*" >> "$CLAWDECK_LAUNCH_LOG" 2>/dev/null; return 0; }
 # ---- second stage: Decky Framegen's fgmod has copied OptiScaler and its FSR 4 into the game, then started us -----
 # FSR 4.1.2 on XMX (Per-game: OptiScaler upscaler "FSR 4 XMX"): nitec's files from ~/fsr4-xmx go over fgmod's FSR 4,
@@ -157,6 +182,8 @@ if [ -f "$xmxenv" ] && [ "${CLAWDECK_XMX:-}" != 0 ]; then
     # (FH5 on a Claw 8 AI+, 2026-11-07). A folder outside the prefix is the same for every Proton and every prefix.
     shimdir=$(xmx_pkg)
     if [ -n "$shimdir" ]; then
+      merge_driverstore "${STEAM_COMPAT_DATA_PATH:-/nonexistent}/pfx/drive_c/windows/system32" \
+        "$(p="${STEAM_COMPAT_TOOL_PATHS:-}"; echo "${p%%:*}")"
       # the prefix's copy when it is the shim (the path proven on Proton 11.0), else the package folder
       pcopy=$(ls "${STEAM_COMPAT_DATA_PATH:-/nonexistent}"/pfx/drive_c/windows/system32/[dD]river[sS]tore/[fF]ile[rR]epository/igd_faux.inf_1/igdext64.dll 2>/dev/null | head -1)
       if [ -n "$pcopy" ] && cmp -s "$pcopy" "$shimdir/igdext64.dll"; then
