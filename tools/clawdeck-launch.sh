@@ -196,7 +196,9 @@ if [ -f "$xmxenv" ] && [ "${CLAWDECK_XMX:-}" != 0 ]; then
         say "XMX shim for any Proton: $INTC_ALT_DRIVER_EXTENSIONS_PATH (no shim in this prefix's driver store)"
       fi
       # GE-Proton overrides that path (C:\Windows\System32) and, like Proton Experimental and proton-cachyos, copies
-      # its own bundled igdext64.dll into the prefix at every launch. So the Proton this game runs on gets the shim as
+      # its own bundled igdext64.dll into the prefix's driver store (igd_faux.inf_1, not System32) at every launch, so
+      # that copy covers XeSS 1.3 and older; XeSS 2 follows the path to System32, where the scope script puts the shim
+      # (xmxscope.py). So the Proton this game runs on gets the shim as
       # its bundled copy, the way xess-xmx-linux's install.sh does it for every Proton it finds (original kept as
       # .stock, its uninstall.sh puts it back; stamped like install.sh's copies, so its watcher leaves it alone).
       # Here at launch it also covers a Proton added since then. A Proton only root can write (a distribution

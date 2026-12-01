@@ -663,6 +663,10 @@ def test_xmx_scope_puts_the_shim_into_system32_and_takes_it_out_when_off(tmp_pat
     _w(sys32 / "igdext64.dll", "NOT OURS")                                               # one ClawDeck didn't put there
     _run_scope(script, {**env, "CLAWDECK_XMX": "0"}, monkeypatch)
     assert (sys32 / "igdext64.dll").read_text().strip() == "NOT OURS" and (sys32 / "other.dll").exists()
+    _run_scope(script, {**env, "CLAWDECK_XMX": "1"}, monkeypatch)                        # XMX on: not overwritten or marked
+    assert (sys32 / "igdext64.dll").read_text().strip() == "NOT OURS" and not (sys32 / "igdext64.dll.clawdeck").exists()
+    _run_scope(script, {**env, "CLAWDECK_XMX": "0"}, monkeypatch)                        # so XMX off still leaves it
+    assert (sys32 / "igdext64.dll").read_text().strip() == "NOT OURS"
 
 
 def test_external_display_ignores_the_internal_screen(tmp_path):
