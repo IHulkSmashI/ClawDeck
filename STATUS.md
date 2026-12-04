@@ -84,6 +84,20 @@ policy's own `cpuinfo_max_freq` and reverts each original `scaling_max_freq`. Te
 confirm each policy reads the expected percentage, exercise the thermal cap, then restart/unload ClawDeck and confirm
 all original per-policy maxima return.
 
+**XeSS XMX package 20261120 (2026-12-04, #229):** both Mesa 26.3.1 drivers carry upstream's fix for a GPU hang in
+some fragment shaders on Xe2 and Xe3. `asset_glob` now takes the date only (`xess-xmx-linux-????????.zip`): upstream
+also ships `xess-xmx-linux-<date>-debug.zip`, listed first, and the old `-*` picked that one. Check on a Claw: install
+or update the XeSS XMX driver, the panel shows 20261120 and the downloaded archive is not the `-debug` one; a game with
+XeSS still runs on XMX (`igdext_kernels/anv_canary` self-test passed).
+
+**Second driver store folder in a prefix (2026-12-04, #230):** on a case-sensitive disk a prefix can hold both
+`driverstore` and `DriverStore`. GE-Proton 11-13 and newer puts the shim into `driverstore` and deletes the one in
+`DriverStore`, so XeSS looked there, found no shim and missed the XMX cores (Star Wars Zero Company on GE-Proton11-15).
+The launch wrapper now copies what only `DriverStore` has into `driverstore` and moves `DriverStore` aside as
+`DriverStore.clawdeck-bak<n>` (nothing is deleted). Check on a Claw: that game on GE-Proton 11-13 or newer with XMX on,
+the launch log says "this prefix had two driver store folders" once (not at the next launch) and XeSS runs on XMX; a
+game on GE-Proton 11-12 or proton-cachyos keeps its `DriverStore` untouched.
+
 **OptiScaler 0.9.5 for every game but the Capcom setup, and Update OptiScaler per game (2026-11-17):** ClawDeck's own
 OptiScaler is 0.9.5 (sha256 = GitHub's asset digest). 0.9.5 lists FFX 2.4's own FSR 4.1.1 first in the FFX upscaler list,
 so FSR 4.1.2X and its Lite are one later than in 0.9.4: `versions.json` keeps the positions per pinned OptiScaler
