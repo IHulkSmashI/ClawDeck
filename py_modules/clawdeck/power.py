@@ -231,8 +231,8 @@ class Power:
         return min(limits) if limits else None
 
     def cpu_min_perf_pct(self) -> int | None:
-        if self.p.cpu_min_perf_pct:
-            return sysfs.read_int(self.p.cpu_min_perf_pct)
+        if self.p.cpu_max_perf_pct:     # intel_pstate: its own floor, never mixed with the CPUFreq policies
+            return sysfs.read_int(self.p.cpu_min_perf_pct) if self.p.cpu_min_perf_pct else None
         if not self.p.cpu_freq_policies:
             return None
         floors = []
