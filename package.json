@@ -32,7 +32,7 @@
   "homepage": "https://github.com/IHulkSmashI/ClawDeck#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
-    "@decky/ui": "^4.16.4",
+    "@decky/ui": "^5.0.2",
     "@rollup/rollup-linux-x64-musl": "^4.68.9",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
