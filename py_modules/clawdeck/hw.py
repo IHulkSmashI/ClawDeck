@@ -50,7 +50,8 @@ MODELS: dict[str, dict] = {
     # "Acer", product "Predator PA08-I51" (Bazzite #6052). Linux has no fan or charge-limit driver for it yet, so ClawDeck
     # gives it TDP (RAPL; Acer documents 8-40 W sustained), the XMX driver and the games. Not tested by us: beta.
     # 40 W on battery too (maintainer, 2026-12-13): the earlier 30 W was a guess, and the slider showed 40 W on battery
-    # while set_tdp cut it to 30 W. RAPL held 35 W + 2 W boost under an all-core load on the maintainer's Atlas 8.
+    # while set_tdp cut it to 30 W. RAPL held 40 W under an all-core load on the maintainer's Atlas 8 (about 95 °C).
+    # The presets stay at 10-35 W like every model; only Custom (the slider) goes to 40 W.
     "Predator PA08-I51": {"name": "Acer Predator Atlas 8", "vendor": "acer", "beta": True, "soc": "Panther Lake",
                           "gpu": "Arc B390 / B370 (Xe3)", "xmx": True,
                           "tdp": {"min": 8, "battery_max": 40, "plugged_max": 40, "sppt_max": 40}, "panel_hz": [60, 120]},
@@ -78,8 +79,6 @@ PROFILES: dict[str, dict[str, dict]] = {
     "default": _SIX_STEPS,
     "MS-1T91": {**_SIX_STEPS,
                 "max": dict(_SIX_STEPS["max"], note="35 W sustained / 45 W boost, docked; fans audible")},
-    "Predator PA08-I51": {**_SIX_STEPS,
-                          "max": dict(_SIX_STEPS["max"], tdp=40, note="40 W, Acer's documented ceiling; hot, fans audible")},
 }
 # names saved by earlier versions (settings.json, per-game profiles) that map onto today's
 PROFILE_ALIASES = {"dock": "max"}
