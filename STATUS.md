@@ -53,6 +53,17 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Game folder from the .exe when STEAM_COMPAT_INSTALL_PATH is no folder (2026-12-13):** a non-Steam game started
+through a launcher in its launch options arrived with a STEAM_COMPAT_INSTALL_PATH that is no folder. The XMX check,
+the scope script and xess-xmx-linux's hook all look there, so the game got no XMX driver on automatic, and Latest XeSS
+libraries swapped nothing ("XESS / FSR: no game folder"): its XeSS 2.0.2.53 stayed on DP4a. Setting the folder by
+hand in the launch options fixed it (XeSS on XMX, XeSS-FG 2x on the Intel path, about 47 → 94 fps in borderless; in
+exclusive fullscreen XeSS-FG generates nothing). The wrapper now takes the folder of the .exe it starts (above
+`<Project>/Binaries/Win64` for Unreal; never /, the home folder or above, or Wine's windows folder), exports it, and the
+launch log says "game folder: … from the .exe" with the old value. Check on the Atlas 8: that game with only the
+wrapper in its launch options (no `env STEAM_COMPAT_INSTALL_PATH=…`): the launch log has the line, the hook log lists
+the swapped XeSS files, and the kernels appear in the prefix's `igdext_kernels`.
+
 **Charge limit left to Steam where Steam has its own (2026-11-30):** Steam sends its own charge limit to SteamOS
 Manager at every start, also when that setting is off (SteamOS Manager then writes 0), so a limit set in ClawDeck was
 gone after each boot. Where SteamOS Manager has BatteryChargeLimit1, the Battery row now shows the battery's limit
