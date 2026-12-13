@@ -122,6 +122,8 @@ def test_six_profiles_step_up_in_power():
         assert list(table) == ["saver", "battery", "balanced", "performance", "plugged", "max"]
         tdps = [table[n]["tdp"] for n in table]
         assert tdps == [10, 12, 17, 25, 30, 35]
+        # 25 W and up: the CPU clocks up eagerly (frame generation judders under balance_performance, 2026-12-13)
+        assert [table[n]["epp"] for n in table] == ["power", "balance_power", "balance_power"] + ["performance"] * 3
     assert hw.profile_name("dock") == "max"                        # a saved "dock" from an earlier version still works
     assert hw.tdp_range(hw.MODELS["MS-1T91"]) == (8, 35)
 
