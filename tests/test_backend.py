@@ -118,10 +118,11 @@ def test_classify():
 
 
 def test_six_profiles_step_up_in_power():
-    for table in hw.PROFILES.values():
+    for key, table in hw.PROFILES.items():
         assert list(table) == ["saver", "battery", "balanced", "performance", "plugged", "max"]
         tdps = [table[n]["tdp"] for n in table]
-        assert tdps == [10, 12, 17, 25, 30, 35]
+        # Max is the model's own ceiling where it is documented higher (Atlas 8: 40 W)
+        assert tdps == [10, 12, 17, 25, 30, 40 if key == "Predator PA08-I51" else 35]
     assert hw.profile_name("dock") == "max"                        # a saved "dock" from an earlier version still works
     assert hw.tdp_range(hw.MODELS["MS-1T91"]) == (8, 35)
 

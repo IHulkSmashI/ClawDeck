@@ -53,6 +53,13 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Acer Predator Atlas 8: 40 W on battery and a 40 W Max (2026-12-13):** the Atlas 8 allowed 30 W on battery (a guess;
+Acer documents 8-40 W), so a slider past 30 W on battery was cut back to 30 W while the slider still showed up to 40 W,
+and Max was 35 W on the charger too. Now 40 W on both, and Max is 40 W on this model. Measured before the change: 35 W
+set, all-core load, the package held 37 W (PL2) at about 92 °C. Check on the Atlas 8: on battery, slider to 40 W, the
+toast reads "RAPL reads 40 W / 40 W" and an all-core load draws about 40 W; Max plugged in reads 40 W too. Watch the
+temperature guard at 40 W.
+
 **Charge limit left to Steam where Steam has its own (2026-11-30):** Steam sends its own charge limit to SteamOS
 Manager at every start, also when that setting is off (SteamOS Manager then writes 0), so a limit set in ClawDeck was
 gone after each boot. Where SteamOS Manager has BatteryChargeLimit1, the Battery row now shows the battery's limit
