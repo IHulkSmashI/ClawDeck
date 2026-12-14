@@ -109,6 +109,40 @@ if mkdir -p "$RUNTIME/launch" 2>/dev/null && : > "$CLAWDECK_LAUNCH_LOG" 2>/dev/n
 else
   CLAWDECK_LAUNCH_LOG=""
 fi
+# The game's folder for everything after this: the XMX check below, the scope script in Proton (xmxscope.py) and
+# xess-xmx-linux's Proton hook (Latest XeSS libraries, the FSR routes) all look in STEAM_COMPAT_INSTALL_PATH. A
+# non-Steam game can arrive with one that is no folder at all (a launcher in its launch options; 2026-12-13, an Unreal
+# game whose libxess.dll 2.0.2.53 then stayed on DP4a: the hook said "no game folder"). Then the folder of the .exe this
+# launch starts is the game's, including a shared Unreal Engine folder when present, as the hook does for an
+# empty value; never a folder as wide as /, the home folder or above it, or Wine's windows folder.
+if [ -z "${STEAM_COMPAT_INSTALL_PATH:-}" ] || [ ! -d "$STEAM_COMPAT_INSTALL_PATH" ]; then
+  gexe=""
+  for a in "$@"; do case "$a" in *.exe|*.EXE) gexe="$a"; break;; esac; done
+  gtop=""
+  [ -n "$gexe" ] && [ -f "$gexe" ] && gtop=$(cd "$(dirname "$gexe")" 2>/dev/null && pwd -P)
+  case "$gtop" in */[Bb]inaries/[Ww]in64|*/[Bb]inaries/[Ww]in[Gg][Dd][Kk])
+    # Binaries can sit directly in the game root. Only climb past the project for a sibling Engine.
+    gtop="${gtop%/*}"
+    gtop="${gtop%/*}"
+    if [ ! -d "$gtop/Engine" ] && [ -d "${gtop%/*}/Engine" ]; then
+      gtop="${gtop%/*}"
+    fi
+    ;;
+  esac
+  ghome=$(cd "$HOME" 2>/dev/null && pwd -P)
+  case "$gtop" in
+    "" ) ;;
+    / | */drive_c/windows | */drive_c/windows/* ) gtop="" ;;
+    * ) case "$ghome/" in "$gtop"/*) gtop="";; esac ;;
+  esac
+  gwas="[${STEAM_COMPAT_INSTALL_PATH:-}]"; [ "$gwas" = "[]" ] && gwas="empty"
+  if [ -n "$gtop" ]; then
+    say "game folder: $gtop, from the .exe (STEAM_COMPAT_INSTALL_PATH was $gwas, not a folder)"
+    export STEAM_COMPAT_INSTALL_PATH="$gtop"
+  elif [ -n "${STEAM_COMPAT_INSTALL_PATH:-}" ]; then
+    say "STEAM_COMPAT_INSTALL_PATH [$STEAM_COMPAT_INSTALL_PATH] is not a folder, and this launch starts no .exe to take the game's folder from"
+  fi
+fi
 # when this game last started: Per-game compares the XMX driver's self-test with it ("XMX cores used in the last launch")
 mkdir -p "$RUNTIME/launch" 2>/dev/null && : > "$RUNTIME/launch/$appid.started" 2>/dev/null
 # Debug logs for this one launch (Per-game -> "Debug logs for the next launch", py_modules/clawdeck/debuglaunch.py):

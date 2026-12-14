@@ -496,6 +496,51 @@ def test_launch_wrapper_finds_xess_as_deep_as_the_scope_script(tmp_path):
     assert not launched("/".join(["d"] * (xmxscope.DEPTH + 1)) + "/libxess.dll")
 
 
+def test_launch_wrapper_takes_the_game_folder_from_the_exe_when_the_install_path_is_no_folder(tmp_path):
+    """A non-Steam game started through a launcher arrived with a STEAM_COMPAT_INSTALL_PATH that is no folder: the XMX
+    check, the scope script and the hook's Latest XeSS libraries all missed the game's XeSS (2026-12-13). The wrapper
+    then uses the .exe's folder (above Binaries/Win64 for Unreal), exports it, and says so in the launch log."""
+    import subprocess
+    home = tmp_path / "home"
+    _w(home / ".local/share/clawdeck/xmx.env", "CLAWDECK_TEST_XMX=on\n")
+    game = tmp_path / "Games/x/The Game"
+    _w(game / "Proj/Plugins/XeSS/Binaries/ThirdParty/Win64/libxess.dll", "")
+    _w(game / "Game.exe", "")
+    (game / "Engine").mkdir()
+    _w(game / "Proj/Binaries/Win64/Proj-Win64-Shipping.exe", "")
+
+    def run(exe, install=None):
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "CLAWDECK_RUNTIME": str(tmp_path / "rt"), "SteamAppId": "9",
+               "CLAWDECK_NO_MANGOHUD": "1"}
+        if install is not None:
+            env["STEAM_COMPAT_INSTALL_PATH"] = install
+        out = subprocess.run(["bash", os.path.join(ROOT, "tools", "clawdeck-launch.sh"), "sh", "-c", "env", "-", str(exe)],
+                             capture_output=True, text=True, env=env, check=True).stdout
+        got = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+        return got, (tmp_path / "rt/launch/9.log").read_text()
+
+    for install in (f'"{game}"', ""):              # quoted (no folder) or empty: the .exe's folder
+        got, log = run(game / "Game.exe", install)
+        assert got["STEAM_COMPAT_INSTALL_PATH"] == str(game) and got.get("CLAWDECK_TEST_XMX") == "on"
+        assert f"game folder: {game}, from the .exe" in log and "XeSS XMX driver for this game" in log
+    got, log = run(game / "Proj/Binaries/Win64/Proj-Win64-Shipping.exe", "/nonexistent")
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == str(game) and "[/nonexistent]" in log      # above Binaries/Win64
+    # A neighbouring game's XeSS libraries must not enable XMX for a standalone Binaries layout.
+    other = game.parent / "Other Game"
+    exe = other / "Binaries/Win64/Other.exe"
+    _w(exe, "")
+    got, _ = run(exe)
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == str(other) and "CLAWDECK_TEST_XMX" not in got
+    got, log = run(game / "Game.exe", str(tmp_path))          # a real folder is left as it is
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == str(tmp_path) and "game folder:" not in log
+    _w(home / "loose.exe", "")                                 # never the home folder itself
+    got, log = run(home / "loose.exe", "/nonexistent")
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == "/nonexistent" and "is not a folder" in log
+    _w(tmp_path / "pfx/drive_c/windows/system32/x.exe", "")   # nor Wine's windows folder
+    got, _ = run(tmp_path / "pfx/drive_c/windows/system32/x.exe", "/nonexistent")
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == "/nonexistent"
+
+
 def test_optiscaler_from_decky_framegen_is_seen_read_only(tmp_path):
     home = tmp_path
     steam = home / xess.STEAM
