@@ -2057,6 +2057,9 @@ def test_new_intel_handhelds_are_known_with_only_what_they_have():
     from clawdeck import hw
     key, m = hw.match_model("Predator PA08-I51", "Predator PA08-I51")
     assert key == "Predator PA08-I51" and m["xmx"] and m["beta"] and m["vendor"] == "acer"
+    # Custom reaches 40 W on battery and plugged in (the slider showed 40 W but stopped at 30 W); Max stays 35 W
+    assert hw.tdp_range(m, False) == (8, 40) and hw.tdp_range(m, True) == (8, 40)
+    assert hw.profiles_for(key)["max"]["tdp"] == 35
     key, m = hw.match_model("ONEXPLAYER X1Air", "ONEXPLAYER X1 Air")
     assert m["name"] == "OneXPlayer X1 Air" and m["xmx"] and not m.get("oled_hdr")
     _, oxp3 = hw.match_model("ONEXPLAYER 3", "ONEXPLAYER 3")
