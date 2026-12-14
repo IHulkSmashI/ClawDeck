@@ -506,6 +506,7 @@ def test_launch_wrapper_takes_the_game_folder_from_the_exe_when_the_install_path
     game = tmp_path / "Games/x/The Game"
     _w(game / "Proj/Plugins/XeSS/Binaries/ThirdParty/Win64/libxess.dll", "")
     _w(game / "Game.exe", "")
+    (game / "Engine").mkdir()
     _w(game / "Proj/Binaries/Win64/Proj-Win64-Shipping.exe", "")
 
     def run(exe, install=None):
@@ -524,6 +525,12 @@ def test_launch_wrapper_takes_the_game_folder_from_the_exe_when_the_install_path
         assert f"game folder: {game}, from the .exe" in log and "XeSS XMX driver for this game" in log
     got, log = run(game / "Proj/Binaries/Win64/Proj-Win64-Shipping.exe", "/nonexistent")
     assert got["STEAM_COMPAT_INSTALL_PATH"] == str(game) and "[/nonexistent]" in log      # above Binaries/Win64
+    # A neighbouring game's XeSS libraries must not enable XMX for a standalone Binaries layout.
+    other = game.parent / "Other Game"
+    exe = other / "Binaries/Win64/Other.exe"
+    _w(exe, "")
+    got, _ = run(exe)
+    assert got["STEAM_COMPAT_INSTALL_PATH"] == str(other) and "CLAWDECK_TEST_XMX" not in got
     got, log = run(game / "Game.exe", str(tmp_path))          # a real folder is left as it is
     assert got["STEAM_COMPAT_INSTALL_PATH"] == str(tmp_path) and "game folder:" not in log
     _w(home / "loose.exe", "")                                 # never the home folder itself

@@ -59,7 +59,7 @@ the scope script and xess-xmx-linux's hook all look there, so the game got no XM
 libraries swapped nothing ("XESS / FSR: no game folder"): its XeSS 2.0.2.53 stayed on DP4a. Setting the folder by
 hand in the launch options fixed it (XeSS on XMX, XeSS-FG 2x on the Intel path, about 47 → 94 fps in borderless; in
 exclusive fullscreen XeSS-FG generates nothing). The wrapper now takes the folder of the .exe it starts (above
-`<Project>/Binaries/Win64` for Unreal; never /, the home folder or above, or Wine's windows folder), exports it, and the
+`Binaries/Win64` for Unreal, one level higher for a sibling `Engine`; never /, the home folder or above, or Wine's windows folder), exports it, and the
 launch log says "game folder: … from the .exe" with the old value. Check on the Atlas 8: that game with only the
 wrapper in its launch options (no `env STEAM_COMPAT_INSTALL_PATH=…`): the launch log has the line, the hook log lists
 the swapped XeSS files, and the kernels appear in the prefix's `igdext_kernels`.

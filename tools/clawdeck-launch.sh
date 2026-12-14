@@ -113,14 +113,22 @@ fi
 # xess-xmx-linux's Proton hook (Latest XeSS libraries, the FSR routes) all look in STEAM_COMPAT_INSTALL_PATH. A
 # non-Steam game can arrive with one that is no folder at all (a launcher in its launch options; 2026-12-13, an Unreal
 # game whose libxess.dll 2.0.2.53 then stayed on DP4a: the hook said "no game folder"). Then the folder of the .exe this
-# launch starts is the game's, one level above <Project>/Binaries/Win64 for an Unreal build, as the hook does for an
+# launch starts is the game's, including a shared Unreal Engine folder when present, as the hook does for an
 # empty value; never a folder as wide as /, the home folder or above it, or Wine's windows folder.
 if [ -z "${STEAM_COMPAT_INSTALL_PATH:-}" ] || [ ! -d "$STEAM_COMPAT_INSTALL_PATH" ]; then
   gexe=""
   for a in "$@"; do case "$a" in *.exe|*.EXE) gexe="$a"; break;; esac; done
   gtop=""
   [ -n "$gexe" ] && [ -f "$gexe" ] && gtop=$(cd "$(dirname "$gexe")" 2>/dev/null && pwd -P)
-  case "$gtop" in */[Bb]inaries/[Ww]in64|*/[Bb]inaries/[Ww]in[Gg][Dd][Kk]) gtop="${gtop%/*}"; gtop="${gtop%/*}"; gtop="${gtop%/*}";; esac
+  case "$gtop" in */[Bb]inaries/[Ww]in64|*/[Bb]inaries/[Ww]in[Gg][Dd][Kk])
+    # Binaries can sit directly in the game root. Only climb past the project for a sibling Engine.
+    gtop="${gtop%/*}"
+    gtop="${gtop%/*}"
+    if [ ! -d "$gtop/Engine" ] && [ -d "${gtop%/*}/Engine" ]; then
+      gtop="${gtop%/*}"
+    fi
+    ;;
+  esac
   ghome=$(cd "$HOME" 2>/dev/null && pwd -P)
   case "$gtop" in
     "" ) ;;
