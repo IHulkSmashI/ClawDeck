@@ -43,10 +43,19 @@ def _key(tag: str) -> tuple:
     return (int(a), int(b), int(c), 0 if pre is not None else 1, int(pre or 0))
 
 
+def _final(r: dict) -> bool:
+    """A full release: not marked pre-release on GitHub, no "-beta.N" in its tag."""
+    return not r.get("prerelease") and _key(r.get("tag_name", ""))[3:4] == (1,)
+
+
 def newest(releases: list[dict]) -> dict | None:
-    """The newest published release that has ClawDeck.zip (betas count: ClawDeck is in beta)."""
+    """The newest published release that has ClawDeck.zip. Since 1.0.0 only full releases are offered (maintainer,
+    2026-12-24: "go 1.0 and no more beta"): a beta published later is never offered, and a beta install is offered the
+    newest full release. Betas count only while no full release exists (before 1.0)."""
     ok = [r for r in releases if not r.get("draft") and downloads.pick_asset(r, ASSET) and _key(r.get("tag_name", ""))[0] >= 0]
-    return max(ok, key=lambda r: _key(r["tag_name"])) if ok else None
+    full = [r for r in ok if _final(r)]
+    pool = full or ok
+    return max(pool, key=lambda r: _key(r["tag_name"])) if pool else None
 
 
 def check(plugin_dir: str, releases: list[dict] | None = None) -> dict:

@@ -7,7 +7,7 @@
 <p align="center"><b>Everything an Intel MSI Claw needs on Linux, in one Decky plugin.<br>FSR 4.1.2 and XeSS on the XMX cores, XeSS frame generation with low latency, power, fans and the fixes,<br>all from Steam's Quick Access menu.</b></p>
 
 <p align="center">
-  <a href="https://github.com/IHulkSmashI/ClawDeck/releases"><img src="https://img.shields.io/github/v/release/IHulkSmashI/ClawDeck?include_prereleases&filter=v*&label=Latest%20Release&logo=github&color=7c3aed" alt="Latest release"></a>
+  <a href="https://github.com/IHulkSmashI/ClawDeck/releases"><img src="https://img.shields.io/github/v/release/IHulkSmashI/ClawDeck?filter=v*&label=Latest%20Release&logo=github&color=7c3aed" alt="Latest release"></a>
   <a href="https://github.com/IHulkSmashI/ClawDeck/releases"><img src="https://img.shields.io/github/downloads/IHulkSmashI/ClawDeck/total?label=Downloads&color=4caf50" alt="Downloads"></a>
   <a href="https://github.com/IHulkSmashI/ClawDeck/commits/main"><img src="https://img.shields.io/github/last-commit/IHulkSmashI/ClawDeck?label=Last%20update" alt="Last update"></a>
   <br>
@@ -61,10 +61,11 @@ those three for XeSS and FSR 4.1.2 games). ClawDeck checks which handheld it's o
 | MSI Claw A1M, A8 | Power, fans and fixes (no XMX cores: XeSS runs on the regular graphics cores) |
 | ONEXPLAYER 3 | **Beta:** XeSS, FSR 4.1.2 and frame gen on XMX, power, fan, charge limit, and a brightness control that works on its OLED |
 | OneXPlayer X1 Air | **Beta:** XeSS, FSR 4.1.2 and frame gen on XMX, power, fan, charge limit |
-| Acer Predator Atlas 8 | **Beta:** XeSS, FSR 4.1.2 and frame gen on XMX, power (Linux has no fan or charge-limit driver for it yet) |
+| Acer Predator Atlas 8 | **Beta:** XeSS, FSR 4.1.2 and frame gen on XMX, power up to 40 W on Custom (Linux has no fan or charge-limit driver for it yet) |
 | Other Intel Arc handhelds | XeSS on XMX and power where the chip allows it; ClawDeck shows only what it finds |
 
-> **Beta.** Tried it? Tell us how your games run: [Feedback](#feedback).
+> **ClawDeck 1.0.** Tried it? Tell us how your games run: [Feedback](#feedback). The devices marked **Beta** above
+> haven't been tested by us yet: tell us how they run.
 
 ---
 
@@ -97,7 +98,7 @@ once with `passwd`.
 - **From Game Mode, no terminal:** Quick Access → Decky → gear → **Developer mode** on → **Developer** → **Install
   plugin from URL**, and enter:
   ```
-  https://github.com/IHulkSmashI/ClawDeck/releases/download/v0.2.0-beta.20/ClawDeck.zip
+  https://github.com/IHulkSmashI/ClawDeck/releases/download/v1.0.0/ClawDeck.zip
   ```
 - **From Desktop Mode:** open **Konsole** and paste (asks for your password once; run it again to update):
   ```
@@ -147,12 +148,12 @@ generation), **Fixes** and **Setup**. **Explain every control** (in Setup) says 
 
 | Control | What it does |
 |---|---|
-| **Profile** | Battery saver, Battery, Balanced, Performance, Plugged, Max: the most power the game may use. |
-| **TDP (W)** | The same limit, 8–35 W. Moving it makes a Custom profile. With Custom, **Set PL2 yourself** sets the short-boost limit, and the toast shows what the chip took. |
+| **Profile** | Battery saver, Battery, Balanced, Performance, Plugged, Max: the most power the game may use. From Performance up the CPU clocks up eagerly, so frame generation paces evenly. |
+| **TDP (W)** | The same limit, 8–35 W (up to 40 W on the Acer Predator Atlas 8), and applied again after Decky restarts. Moving it makes a Custom profile. With Custom, **Set PL2 yourself** sets the short-boost limit, and the toast shows what the chip took. |
 | **Autotune** | Finds the most frames your TDP gives in the running game, then lowers the TDP while the game stays within 5 % of that. Or pick a **target** (30–120 fps): the fewest watts that hold it, with watts back within seconds when a heavy scene drops below it; **Auto FPS** holds the closest frame rate it can when the target is out of reach. Counts rendered frames, so frame generation doesn't fool it. Games without their own MangoHud log get their frame rate from Steam's overlay; xemu, which always shows 60 fps, keeps your limit, even when you pick a new target. Switch it off (or change anything under Advanced) and your pick goes back on the chip at once. Its log (`autotune.csv`) has frame times and slow frames, so a limit that's just too low shows up even when the fps looks full. |
 | **Temperature guard** | Over 95 °C it caps the CPU's top clock when a few busy cores make the heat, and steps the watts down from what the chip draws otherwise; both come back once it's cool, also while Autotune is switched off. |
 | **Fan** | Automatic (MSI), Quiet, Cooling, Extreme, Full speed, or your own curve; the panel shows the curve the fans follow now. |
-| **Battery** | Charge limit: Off, 80 %, 90 % or Custom. Keeps the battery healthier on the charger. |
+| **Battery** | Charge limit: Off, 80 %, 90 % or Custom. Keeps the battery healthier on the charger. Where Steam has its own charge limit (SteamOS), the row shows Steam's and leaves it to Steam. |
 | **Advanced** | CPU boost, GPU clocks, GPU efficiency mode, CPU energy mode, Autotune's floor. |
 
 ### Upscaling and frame generation
@@ -247,7 +248,7 @@ problem. **Explain every control** and the **Full view** are here too.
 
 ## Feedback
 
-ClawDeck is in beta, and what you see on your Claw decides what we work on next:
+What you see on your Claw decides what we work on next:
 
 - **How a game runs:** [Game report](https://github.com/IHulkSmashI/ClawDeck/issues/new?template=game_report.yml), a
   one-page form.

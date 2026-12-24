@@ -4,6 +4,11 @@ Updated 2026-11-04 (0.2: xess-xmx-linux 20261104 options, ClawDeck's own pinned 
 four panels: **Power**, **Per-game**, **Fixes**, **Setup**. Everything below passes the backend tests against fake
 sysfs trees, and the UI typechecks, builds into the Decky zip and renders in the browser preview.
 
+**1.0.0 (2026-12-24):** out of beta at the maintainer's word ("go 1.0 and no more beta"). Setup → Updates now offers
+only full releases (`selfupdate.newest`); a beta install is offered 1.0.0, and a beta published later is never offered.
+The Gyro fix, Autotune and the three handhelds nobody here has (ONEXPLAYER 3, OneXPlayer X1 Air, Acer Predator Atlas 8)
+keep their "beta" label: it says what we haven't tested, not the release. Release notes: `docs/releases/v1.0.0.md`.
+
 ## Priorities (from the project brief; nothing lower starts until the line above works on the maintainer's Claw)
 
 | # | What | Code | Needs the Claw |
