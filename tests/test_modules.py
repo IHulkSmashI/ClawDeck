@@ -2096,6 +2096,14 @@ def test_selfupdate_offers_the_newest_release_with_its_zip(tmp_path):
     r = selfupdate.check(str(tmp_path), rels)
     assert r["update"] and r["latest"]["tag"] == "v0.2.0"
     assert selfupdate.check(str(tmp_path), [])["latest"] is None
+    # 1.0 and after: only full releases are offered, never a beta published later (maintainer, 2026-12-24)
+    rels.append({"tag_name": "v1.0.0", "assets": [zip_("1.0")]})
+    rels.append({"tag_name": "v1.1.0-beta.1", "assets": [zip_("b")], "prerelease": True})
+    rels.append({"tag_name": "v1.1.0", "assets": [zip_("pre")], "prerelease": True})       # marked pre-release on GitHub
+    r = selfupdate.check(str(tmp_path), rels)                  # a beta install is offered 1.0.0
+    assert r["update"] and r["latest"]["tag"] == "v1.0.0" and not r["latest"]["prerelease"]
+    _w(tmp_path / "build.json", '{"tag": "v1.0.0", "commit": "abc", "built": "x"}')
+    assert not selfupdate.check(str(tmp_path), rels)["update"]
 
 
 def test_new_intel_handhelds_are_known_with_only_what_they_have():
