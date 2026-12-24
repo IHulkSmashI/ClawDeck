@@ -53,6 +53,12 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Acer Predator Atlas 8: Custom up to 40 W on battery too (2026-12-13):** the Atlas 8 allowed 30 W on battery (a
+guess; Acer documents 8-40 W), so a slider past 30 W on battery was cut back to 30 W while the slider still showed up
+to 40 W. Now Custom goes to 40 W on both power sources; the presets stay 10-35 W (Max 35 W). Measured on the Atlas 8
+with 40 W set and an all-core load: 40.1 W, about 95 °C within 8 s. Check: on battery, slider to 40 W, the toast
+reads "RAPL reads 40 W / 40 W"; Max reads 35 W. Watch the temperature guard at 40 W.
+
 **Game folder from the .exe when STEAM_COMPAT_INSTALL_PATH is no folder (2026-12-13):** a non-Steam game started
 through a launcher in its launch options arrived with a STEAM_COMPAT_INSTALL_PATH that is no folder. The XMX check,
 the scope script and xess-xmx-linux's hook all look there, so the game got no XMX driver on automatic, and Latest XeSS
