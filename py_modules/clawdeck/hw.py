@@ -68,11 +68,15 @@ for _row in MODELS.values():
 # measurements from a Claw replace them; set_tdp clamps each to the model's own limits.
 _SIX_STEPS = {
     # gpu_power_profile: xe's efficiency hint (§22.3); power_saving prefers the efficient clock and ramps up slower
+    # epp: 25 W and up use "performance" (maintainer, 2026-12-13). With frame generation, the low-latency wait leaves the
+    # CPU idle most of each frame; under balance_performance it then sat at ~1.5 GHz and the rendered frames came
+    # unevenly (31-59 ms, a pulsing judder), under performance at ~3.5 GHz evenly (40-51 ms) at the same ~20 W (Cronos
+    # on the Atlas 8, XeSS-FG 2x, 90 fps cap). Custom keeps whatever the pick before it set.
     "saver":       {"tdp": 10, "cpu_max_pct": 60,  "gpu_min_mhz": None, "epp": "power", "gpu_power_profile": "power_saving", "note": "2D, indie and old games; the longest play time"},
     "battery":     {"tdp": 12, "cpu_max_pct": 70,  "gpu_min_mhz": None, "epp": "balance_power", "gpu_power_profile": "power_saving", "note": "light games, long trips"},
     "balanced":    {"tdp": 17, "cpu_max_pct": 85,  "gpu_min_mhz": None, "epp": "balance_power", "gpu_power_profile": "base", "note": "heavier games, still on battery"},
-    "performance": {"tdp": 25, "cpu_max_pct": 100, "gpu_min_mhz": None, "epp": "balance_performance", "gpu_power_profile": "base", "note": "plugged in, handheld"},
-    "plugged":     {"tdp": 30, "cpu_max_pct": 100, "gpu_min_mhz": None, "epp": "balance_performance", "gpu_power_profile": "base", "note": "heavy games on the charger; warm"},
+    "performance": {"tdp": 25, "cpu_max_pct": 100, "gpu_min_mhz": None, "epp": "performance", "gpu_power_profile": "base", "note": "plugged in, handheld"},
+    "plugged":     {"tdp": 30, "cpu_max_pct": 100, "gpu_min_mhz": None, "epp": "performance", "gpu_power_profile": "base", "note": "heavy games on the charger; warm"},
     "max":         {"tdp": 35, "cpu_max_pct": 100, "gpu_min_mhz": None, "epp": "performance", "gpu_power_profile": "base", "note": "the firmware ceiling, docked; fans audible"},
 }
 PROFILES: dict[str, dict[str, dict]] = {
