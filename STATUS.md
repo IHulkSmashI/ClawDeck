@@ -53,6 +53,15 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Performance (25 W) and Plugged (30 W) use the "performance" CPU energy mode (2026-12-13):** with frame
+generation, the low-latency wait leaves the CPU idle most of each frame, and under balance_performance it sat at about
+1.5 GHz: rendered frames came unevenly (31-59 ms), a pulsing judder at 30 and 40 W, but not at Max 35 W, the only preset
+with "performance" (Custom keeps the mode of the pick before it; 40 W had come after Plugged). Measured on the Atlas 8,
+Cronos, XeSS-FG 2x, 90 fps cap: about 20 W at every setting, 3.5 GHz and 40-51 ms under "performance". Now every
+preset from 25 W up sets "performance" (all models: one table); 10-17 W keep their modes. Check: Performance and
+Plugged in a frame-generation game: Advanced → CPU energy mode reads Fastest and the judder is gone; battery life at
+25 W on battery is the cost to watch.
+
 **Acer Predator Atlas 8: Custom up to 40 W on battery too (2026-12-13):** the Atlas 8 allowed 30 W on battery (a
 guess; Acer documents 8-40 W), so a slider past 30 W on battery was cut back to 30 W while the slider still showed up
 to 40 W. Now Custom goes to 40 W on both power sources; the presets stay 10-35 W (Max 35 W). Measured on the Atlas 8
