@@ -49,9 +49,12 @@ MODELS: dict[str, dict] = {
     # Acer Predator Atlas 8 (PA08-I51; Arc G3 or G3 Extreme, 8" 1920x1200 48-120 Hz; US Nov 2026): DMI sys_vendor
     # "Acer", product "Predator PA08-I51" (Bazzite #6052). Linux has no fan or charge-limit driver for it yet, so ClawDeck
     # gives it TDP (RAPL; Acer documents 8-40 W sustained), the XMX driver and the games. Not tested by us: beta.
+    # 40 W on battery too (maintainer, 2026-12-13): the earlier 30 W was a guess, and the slider showed 40 W on battery
+    # while set_tdp cut it to 30 W. RAPL held 40 W under an all-core load on the maintainer's Atlas 8 (about 95 °C).
+    # The presets stay at 10-35 W like every model; only Custom (the slider) goes to 40 W.
     "Predator PA08-I51": {"name": "Acer Predator Atlas 8", "vendor": "acer", "beta": True, "soc": "Panther Lake",
                           "gpu": "Arc B390 / B370 (Xe3)", "xmx": True,
-                          "tdp": {"min": 8, "battery_max": 30, "plugged_max": 40, "sppt_max": 40}, "panel_hz": [60, 120]},
+                          "tdp": {"min": 8, "battery_max": 40, "plugged_max": 40, "sppt_max": 40}, "panel_hz": [60, 120]},
 }
 for _row in MODELS.values():
     _row.setdefault("vendor", "msi")
